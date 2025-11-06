@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi amor 💖</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Comic Sans MS', cursive;
+            background-color: #ffe6f2;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #inicio {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3em;
+            text-shadow: 2px 2px 8px #d63384;
+        }
+
+        button {
+            margin: 10px;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #si {
+            background-color: #ff1493;
+            color: white;
+        }
+
+        #no {
+            background-color: #ffffff;
+            color: #ff1493;
+            position: absolute;
+        }
+
+        #galeria {
+            display: none;
+            padding: 20px;
+        }
+
+        .foto {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            margin: 10px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(255, 20, 147, 0.5);
+        }
+
+        #contenedorFotos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .corazon {
+            position: fixed;
+            color: #ff66b2;
+            font-size: 24px;
+            animation: flotar 6s linear infinite;
+        }
+
+        @keyframes flotar {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="inicio">
+        <h1>¿Quieres ingresar a nuestros recuerdos? 💞</h1>
+        <button id="si">Sí</button>
+        <button id="no">No</button>
+    </div>
+
+    <div id="galeria">
+        <h1>Nuestros recuerdos 💖</h1>
+        <input type="file" id="inputFotos" accept="image/*" multiple>
+        <div id="contenedorFotos"></div>
+        <audio id="musica" src="musica.mp3" autoplay loop></audio>
+    </div>
+
+    <script>
+        const btnSi = document.getElementById("si");
+        const btnNo = document.getElementById("no");
+        const inicio = document.getElementById("inicio");
+        const galeria = document.getElementById("galeria");
+        const inputFotos = document.getElementById("inputFotos");
+        const contenedorFotos = document.getElementById("contenedorFotos");
+
+        // --- Botón "No" se escapa ---
+        btnNo.addEventListener("mouseover", () => {
+            const x = Math.random() * (window.innerWidth - btnNo.clientWidth);
+            const y = Math.random() * (window.innerHeight - btnNo.clientHeight);
+            btnNo.style.left = `${x}px`;
+            btnNo.style.top = `${y}px`;
+        });
+
+        // --- Botón "Sí" crece ---
+        let size = 1.5;
+        btnSi.addEventListener("mouseover", () => {
+            size += 0.2;
+            btnSi.style.transform = `scale(${size})`;
+        });
+
+        // --- Entrar a la galería ---
+        btnSi.addEventListener("click", () => {
+            inicio.style.display = "none";
+            galeria.style.display = "block";
+            reproducirMusica();
+            generarCorazones();
+        });
+
+        // --- Subir fotos ---
+        inputFotos.addEventListener("change", (e) => {
+            const archivos = e.target.files;
+            for (let archivo of archivos) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = document.createElement("img");
+                    img.src = event.target.result;
+                    img.classList.add("foto");
+                    contenedorFotos.appendChild(img);
+                };
+                reader.readAsDataURL(archivo);
+            }
+        });
+
+        // --- Música ---
+        function reproducirMusica() {
+            const musica = document.getElementById("musica");
+            musica.play().catch(() => {
+                // Si el navegador bloquea autoplay, se reproduce al primer clic
+                document.body.addEventListener('click', () => musica.play(), { once: true });
+            });
+        }
+
+        // --- Corazones flotando ---
+        function generarCorazones() {
+            setInterval(() => {
+                const corazon = document.createElement("div");
+                corazon.classList.add("corazon");
+                corazon.textContent = "💖";
+                corazon.style.left = Math.random() * 100 + "vw";
+                corazon.style.fontSize = Math.random() * 24 + 16 + "px";
+                document.body.appendChild(corazon);
+                setTimeout(() => corazon.remove(), 6000);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
